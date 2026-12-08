@@ -1,0 +1,19 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Node
+node_modules/
+dist/
+
+# Окружение и секреты
+.env
+*.local.json
+
+# Системное
+.DS_Store
+.idea/
+.vscode/
+*.tsbuildinfo

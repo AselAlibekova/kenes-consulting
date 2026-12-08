@@ -1,0 +1,37 @@
+# Запуск всего проекта одной командой: docker compose up --build
+# Сайт: http://localhost:8080
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: kenes
+      POSTGRES_USER: kenes
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-kenes}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kenes -d kenes"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__Default: Host=db;Port=5432;Database=kenes;Username=kenes;Password=${DB_PASSWORD:-kenes}
+      Seed__AdminEmail: ${ADMIN_EMAIL:-admin@kenes.local}
+      Seed__AdminPassword: ${ADMIN_PASSWORD:-Admin12345}
+      Seed__SpecialistPassword: ${SPECIALIST_PASSWORD:-Specialist123}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
