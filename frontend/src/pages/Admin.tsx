@@ -4,6 +4,7 @@ import { useAuth } from '../auth';
 import { dateText, dateTimeText, money, PAY, STATUS } from '../format';
 import type { Order, OrderStatus } from '../types';
 import { StatusBadge } from './Cabinet';
+import { Confirm, DocumentLink } from '../components/DocumentLink';
 
 const FILTERS: (OrderStatus | 'all')[] = ['all', 'pendingPayment', 'awaitingInvoice', 'paid', 'inProgress', 'completed', 'cancelled', 'refunded'];
 
@@ -14,6 +15,7 @@ export function Admin() {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
+  const [ask, setAsk] = useState<{ text: string; go: () => void } | null>(null);
   const isAdmin = me?.role === 'admin';
   const staff = isAdmin || me?.role === 'specialist';
 
@@ -24,8 +26,12 @@ export function Admin() {
   }, [staff, filter]);
   useEffect(load, [load]);
 
-  async function run(o: Order, action: () => Promise<Order>, confirmText?: string) {
-    if (confirmText && !window.confirm(confirmText)) return;
+  function run(o: Order, action: () => Promise<Order>, confirmText?: string) {
+    if (confirmText) { setAsk({ text: confirmText, go: () => { setAsk(null); exec(o, action); } }); return; }
+    exec(o, action);
+  }
+
+  async function exec(o: Order, action: () => Promise<Order>) {
     setBusy(o.id); setError('');
     try {
       const updated = await action();
@@ -103,7 +109,7 @@ export function Admin() {
                           </button>
                         )}
                         {o.documents.map((d) => (
-                          <a key={d.id} className="btn ghost small" href={api.documentUrl(o.id, d.id)} target="_blank" rel="noreferrer">{d.title}</a>
+                          <DocumentLink key={d.id} order={o} doc={d} label={d.title} />
                         ))}
                       </div>
                     </td>
@@ -114,6 +120,7 @@ export function Admin() {
           )}
         </div>
       </div>
+      {ask && <Confirm text={ask.text} onYes={ask.go} onNo={() => setAsk(null)} />}
     </section>
   );
 }

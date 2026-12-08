@@ -4,6 +4,7 @@ import { useAuth } from '../auth';
 import { dateText, dateTimeText, money, PAY, STATUS } from '../format';
 import type { Order } from '../types';
 import { AuthForm } from '../components/AuthForm';
+import { DocumentLink } from '../components/DocumentLink';
 
 type Tab = 'orders' | 'docs' | 'pays';
 const TABS: [Tab, string][] = [['orders', 'Заказы'], ['docs', 'Документы'], ['pays', 'Платежи']];
@@ -99,7 +100,7 @@ export function Cabinet() {
                         <td data-l="Документ">{d.title}</td>
                         <td data-l="Заказ">№{o.number}, {o.serviceName}</td>
                         <td data-l="Дата">{dateText(d.createdAt)}</td>
-                        <td data-l=""><a className="btn ghost small" href={api.documentUrl(o.id, d.id)} target="_blank" rel="noreferrer">Открыть</a></td>
+                        <td data-l=""><DocumentLink order={o} doc={d} /></td>
                       </tr>
                     ))}
                   </tbody>

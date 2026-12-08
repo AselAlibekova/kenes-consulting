@@ -2,12 +2,10 @@ import type {
   Category, CustomerType, Me, Order, OrderStatus, PayResponse, PaymentMethod, Service, SlotDay, Specialist,
 } from './types';
 
-/** Ошибка API: общий текст и ошибки по полям формы (из ProblemDetails ASP.NET Core). */
-export class ApiError extends Error {
-  constructor(public status: number, message: string, public fields: Record<string, string> = {}) {
-    super(message);
-  }
-}
+import { ApiError } from './errors';
+import { mockApi } from './mockApi';
+
+export { ApiError };
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   let res: Response;
@@ -42,7 +40,7 @@ const pascal = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const post = <T>(path: string, body?: unknown) =>
   request<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) });
 
-export const api = {
+const realApi = {
   services: (category?: Category) => request<Service[]>(`/services${category ? `?category=${pascal(category)}` : ''}`),
   specialists: () => request<Specialist[]>('/specialists'),
   slots: (serviceId: string, specialistId?: string) =>
@@ -65,3 +63,12 @@ export const api = {
   setStatus: (orderId: string, status: OrderStatus) => post<Order>(`/admin/orders/${orderId}/status`, { status }),
   confirmPayment: (orderId: string) => post<Order>(`/admin/orders/${orderId}/confirm-payment`),
 };
+
+export type Api = typeof realApi & {
+  /** Только в демо-режиме: документ без сервера. */
+  documentHtml?: (orderId: string, docId: string) => Promise<string>;
+};
+
+/** Демо-режим (VITE_DEMO=1) работает без сервера: см. mockApi.ts. */
+export const DEMO = import.meta.env.VITE_DEMO === '1';
+export const api: Api = DEMO ? mockApi : realApi;

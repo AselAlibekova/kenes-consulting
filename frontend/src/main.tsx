@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom';
+import { DEMO } from './api';
 import { AuthProvider } from './auth';
 import { Page, ScrollToHash } from './components/Layout';
 import { Home } from './pages/Home';
@@ -12,9 +13,12 @@ function NotFound() {
   return <section className="band"><div className="wrap"><h2>Страница не найдена</h2><p><a href="/">На главную</a></p></div></section>;
 }
 
+// В демо-режиме адреса страниц не меняются в строке браузера (страница может жить внутри другого сайта).
+const Router = DEMO ? MemoryRouter : BrowserRouter;
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <Router>
       <AuthProvider>
         <ScrollToHash />
         <Page>
@@ -26,6 +30,6 @@ createRoot(document.getElementById('root')!).render(
           </Routes>
         </Page>
       </AuthProvider>
-    </BrowserRouter>
+    </Router>
   </StrictMode>,
 );

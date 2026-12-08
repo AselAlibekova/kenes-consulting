@@ -3,6 +3,8 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { Modal } from './Modal';
 import { AuthForm } from './AuthForm';
+import { DEMO } from '../api';
+import { resetDemo } from '../mockApi';
 
 export function Logo() {
   return (
@@ -80,6 +82,13 @@ export function ScrollToHash() {
 export function Page({ children }: { children: ReactNode }) {
   return (
     <>
+      {DEMO && (
+        <div className="demo">
+          Демо-режим: оплата не проводится, данные хранятся только в этом браузере. Вход: клиент client@kenes.local / Client12345,
+          администратор admin@kenes.local / Admin12345, специалист aigerim@kenes.local / Specialist123.{' '}
+          <button className="link" style={{ color: 'inherit' }} onClick={() => { resetDemo(); window.location.reload(); }}>Сбросить демо</button>
+        </div>
+      )}
       <Header />
       <main>{children}</main>
       <Footer />
